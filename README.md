@@ -7,16 +7,30 @@ keeps the island and sex as text and leaves missing cells blank.
 
 ## Run locally
 
-Use Python 3.12 (tested with 3.12.10). All imports are from the standard library.
-From this directory in PowerShell run
+Use Python 3.12 (tested with 3.12.10). The project uses only the Python standard
+library, so you can skip package installation.
+
+From the project directory in PowerShell, create a virtual environment once.
+Skip this step if you already have a working `.venv` folder.
 
 ```powershell
-py -3.12 run.py
-py -3.12 -m unittest -v
+py -3.12 -m venv .venv
 ```
 
-If the Windows launcher is unavailable, replace `py -3.12` with
-`& "$env:LOCALAPPDATA\Python\bin\python3.12.exe"` on this machine.
+If the Windows launcher is unavailable, use `python -m venv .venv` after
+checking that `python --version` reports Python 3.12.
+
+Run the pipeline and tests with the environment's Python interpreter.
+These commands work without activation. The optional `-B` flag prevents
+Python from creating `__pycache__` folders.
+
+```powershell
+.\.venv\Scripts\python.exe -B run.py
+.\.venv\Scripts\python.exe -B -m unittest -v
+```
+
+In VS Code, choose **Python: Select Interpreter** from the Command Palette
+and select `.venv\Scripts\python.exe`.
 
 ## Follow one penguin through the pipeline
 
@@ -30,7 +44,7 @@ If the Windows launcher is unavailable, replace `py -3.12` with
 | Dream | Biscoe, Dream, Torgersen | 0, 1, 0 |
 | FEMALE | FEMALE, MALE, Unknown | 1, 0, 0 |
 
-5. **Scale** only measurements. Body mass ranges from 2700 to 6300 g in training, while bill depth ranges from 13.1 to 21.2 mm. To keep grams from dominating distances, subtract each training mean and divide by its training standard deviation. The example's 3700 g becomes (3700 ? 4226.45) / 812.81 ? ?0.65. Reuse training statistics on the test set.
+5. **Scale** only measurements. Body mass ranges from 2700 to 6300 g in training, while bill depth ranges from 13.1 to 21.2 mm. To keep grams from dominating distances, subtract each training mean and divide by its training standard deviation. For the first penguin, `(3700 - 4226.45) / 812.81` gives about `-0.65`. Reuse training statistics on the test set.
 6. **Train** in [models.py](models.py). The baseline always predicts Adelie, the most common training species. Nearest centroid compares each penguin with the average of each species. Five nearest neighbors takes a vote among the five closest training penguins.
 7. **Evaluate** in [run.py](run.py). Accuracy is the share of correct predictions. In outputs/metrics.json the outer confusion matrix key is the true species and the inner key is the prediction.
 
@@ -43,6 +57,14 @@ If the Windows launcher is unavailable, replace `py -3.12` with
 Perfect accuracy on this small split does not guarantee success elsewhere.
 Island can be a strong clue. Try excluding island and comparing scores on a validation split within the training set.
 
-## Git
+## Local files and Git
 
-Track the source, tests, README, Git settings and raw snapshot. Generated reports and local environments are ignored. Running the pipeline again overwrites the two generated files.
+Git tracks the source code, tests, README, Git settings and raw dataset.
+[.gitignore](.gitignore) keeps the following folders out of version control.
+
+| Folder | Purpose |
+| --- | --- |
+| `.venv/` | Your project's Python environment. Keep it to run the commands above. |
+| `__pycache__/` | Python's reusable bytecode. Python can recreate it after deletion. |
+| `.uv-cache/` | A local cache that the uv package manager can recreate. This project runs without uv. |
+| `outputs/` | Each pipeline run replaces `train.csv` and `metrics.json` in this folder. |
