@@ -1,0 +1,48 @@
+# Predict penguin species from measurements and text categories
+
+Open [data/penguins.csv](data/penguins.csv) first. Each row represents one penguin.
+The first column is the species we want to predict. The other columns are inputs.
+The [Seaborn copy of Palmer Penguins](https://github.com/mwaskom/seaborn-data/blob/master/penguins.csv)
+keeps the island and sex as text and leaves missing cells blank.
+
+## Run locally
+
+Use Python 3.12 (tested with 3.12.10). All imports are from the standard library.
+From this directory in PowerShell run
+
+```powershell
+py -3.12 run.py
+py -3.12 -m unittest -v
+```
+
+If the Windows launcher is unavailable, replace `py -3.12` with
+`& "$env:LOCALAPPDATA\Python\bin\python3.12.exe"` on this machine.
+
+## Follow one penguin through the pipeline
+
+1. **Load** the 344 records in [dataset.py](dataset.py). The CSV works offline. If missing, the loader downloads it and checks the SHA-256 digest after normalizing line endings.
+2. **Inspect and clean** the blanks. Two records lack all four measurements, so we drop those. Of the 11 records missing sex, nine remain. We mark them as Unknown. The original CSV stays unchanged.
+3. **Split** each species with seed 42. We reserve one fifth rounded down per species, giving 275 training and 67 test examples. The target species stays separate from the features.
+4. **Encode** island and sex with one column per possible value. The first training example is an Adelie from Dream. Compare its text values with the first row of outputs/train.csv after running the project.
+
+| Input | Columns in order | Values |
+| --- | --- | --- |
+| Dream | Biscoe, Dream, Torgersen | 0, 1, 0 |
+| FEMALE | FEMALE, MALE, Unknown | 1, 0, 0 |
+
+5. **Scale** only measurements. Body mass ranges from 2700 to 6300 g in training, while bill depth ranges from 13.1 to 21.2 mm. To keep grams from dominating distances, subtract each training mean and divide by its training standard deviation. The example's 3700 g becomes (3700 ? 4226.45) / 812.81 ? ?0.65. Reuse training statistics on the test set.
+6. **Train** in [models.py](models.py). The baseline always predicts Adelie, the most common training species. Nearest centroid compares each penguin with the average of each species. Five nearest neighbors takes a vote among the five closest training penguins.
+7. **Evaluate** in [run.py](run.py). Accuracy is the share of correct predictions. In outputs/metrics.json the outer confusion matrix key is the true species and the inner key is the prediction.
+
+| Model | Correct | Accuracy |
+| --- | ---: | ---: |
+| Constant baseline | 30/67 | 44.8% |
+| Nearest centroid | 63/67 | 94.0% |
+| Five nearest neighbors | 67/67 | 100% |
+
+Perfect accuracy on this small split does not guarantee success elsewhere.
+Island can be a strong clue. Try excluding island and comparing scores on a validation split within the training set.
+
+## Git
+
+Track the source, tests, README, Git settings and raw snapshot. Generated reports and local environments are ignored. Running the pipeline again overwrites the two generated files.
