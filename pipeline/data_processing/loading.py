@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 from urllib.request import urlopen
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "penguins.csv"
 URL = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv"
 DIGEST = "e07636bd8af74260099ea2f8678e2eabbf35def579940cc76f67061ee16c06c1"

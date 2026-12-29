@@ -1,15 +1,15 @@
 """Run the workflow with python run.py."""
 from collections import Counter
 
-from pipeline.loading import ROOT, load
-from pipeline.cleaning import prepare
-from pipeline.splitting import split
-from pipeline.encoding import encode
-from pipeline.scaling import training_scaler, transform
-from pipeline.training import fit_models
-from pipeline.evaluation import evaluate
-from pipeline.export import save_results
-from pipeline.schema import MEASUREMENTS
+from pipeline.data_processing.loading import ROOT, load
+from pipeline.data_processing.cleaning import prepare
+from pipeline.data_processing.splitting import split
+from pipeline.data_processing.encoding import encode
+from pipeline.data_processing.scaling import training_scaler, transform
+from pipeline.models.training import fit_models
+from pipeline.evaluation.metrics import evaluate
+from pipeline.evaluation.export import save_results
+from pipeline.data_processing.schema import MEASUREMENTS
 
 
 def main():

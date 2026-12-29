@@ -1,7 +1,7 @@
 import csv
 import json
 
-from .schema import FLAGS, MEASUREMENTS
+from ..data_processing.schema import FLAGS, MEASUREMENTS
 
 
 def save_results(out, scaled, results):
