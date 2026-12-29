@@ -1,9 +1,13 @@
 import unittest
 from statistics import mean, pstdev
 
-from dataset import encode, load, prepare, split
-from run import training_scaler
-from models import evaluate, fit_models, transform
+from pipeline.loading import load
+from pipeline.cleaning import prepare
+from pipeline.splitting import split
+from pipeline.encoding import encode
+from pipeline.scaling import training_scaler, transform
+from pipeline.training import fit_models
+from pipeline.evaluation import evaluate
 
 
 class PipelineTests(unittest.TestCase):
